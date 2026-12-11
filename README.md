@@ -7,8 +7,8 @@ Galla is a digital Udhaar Khata application designed to help local shopkeepers m
 - Frontend: React
 - Styling: Tailwind CSS
 - Backend: Django REST Framework
-- Database: PostgreSQL
-- Auth: JWT
+- Database: PostgreSQL (Supabase)
+- Authentication: JWT
 
 ## Project Structure
 
@@ -16,6 +16,20 @@ Galla is a digital Udhaar Khata application designed to help local shopkeepers m
 - `backend/` - Django REST API
 - `docs/` - Project documentation
 
-## Status
+## Core Features (V1)
 
-In development. Backend setup is complete; models are next.
+- Customer record management
+- Credit and payment transaction tracking
+- Transaction history
+- Optional repayment due dates
+- Customer-specific ledger records
+
+## Development Status
+
+Currently in development.
+
+- Backend environment and configuration completed.
+- JWT authentication configured.
+- Supabase PostgreSQL connected.
+- Customer and Transaction models defined.
+- Database migrations and API implementation are next.
