@@ -18,4 +18,4 @@ Galla is a digital Udhaar Khata application designed to help local shopkeepers m
 
 ## Status
 
-Currently under development.
+In development. Backend setup is complete; models are next.
