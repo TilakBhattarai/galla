@@ -13,5 +13,16 @@ class Customer(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
+    class Meta:
+        ordering = ["name", "created_at"]
+
+        constraints = [
+            models.UniqueConstraint(
+                fields=["owner", "phone"],
+                condition=~models.Q(phone=""),
+                name="unique_phone_per_owner",
+            )
+        ]
+
     def __str__(self):
         return self.name
