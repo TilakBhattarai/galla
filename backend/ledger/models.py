@@ -8,10 +8,10 @@ from customers.models import Customer
 
 
 class Transaction(models.Model):
-    TRANSACTION_CHOICES = [
-        ("CREDIT", "Credit"),
-        ("PAYMENT", "Payment"),
-    ]
+
+    class TransactionType(models.TextChoices):
+        CREDIT = "CREDIT", "Credit"
+        PAYMENT = "PAYMENT", "Payment"
 
     customer = models.ForeignKey(
         Customer,
@@ -28,13 +28,23 @@ class Transaction(models.Model):
     )
 
     transaction_type = models.CharField(
-        choices=TRANSACTION_CHOICES,
+        choices=TransactionType.choices,
         max_length=10,
     )
 
     created_at = models.DateTimeField(auto_now_add=True)
     due_date = models.DateField(null=True, blank=True)
     description = models.CharField(max_length=200, blank=True)
+
+    class Meta:
+        ordering = ["date", "created_at"]
+
+        constraints = [
+            models.CheckConstraint(
+                condition=models.Q(amount__gt=0),
+                name="transactions_amount_gt_zero",
+            ),
+        ]
 
     def __str__(self):
         return f"{self.customer.name} - {self.transaction_type} - {self.amount}"
