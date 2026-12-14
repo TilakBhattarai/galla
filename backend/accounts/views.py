@@ -92,3 +92,33 @@ class RefreshView(APIView):
             )
 
             return response
+
+
+class LogoutView(APIView):
+    permission_classes = [AllowAny]
+    authentication_classes = []
+
+    def post(self, request):
+
+        refresh_token = request.COOKIES.get("refresh_token")
+
+        if refresh_token:
+            try:
+                RefreshToken(
+                    refresh_token
+                ).blacklist()  # Blacklist refresh token to prevent reuse
+            except TokenError:
+                pass
+
+        response = Response(
+            {"detail": "Logged out successfully"},
+            status=status.HTTP_200_OK,
+        )
+
+        response.delete_cookie(
+            key="refresh_token",
+            samesite="Lax",
+            path="/api/auth/",
+        )
+
+        return response

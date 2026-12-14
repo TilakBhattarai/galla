@@ -45,6 +45,7 @@ INSTALLED_APPS = [
     "accounts",
     "ledger",
     "customers",
+    "rest_framework_simplejwt.token_blacklist",
 ]
 
 REST_FRAMEWORK = {
