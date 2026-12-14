@@ -2,6 +2,7 @@ from django.contrib.auth import get_user_model
 from rest_framework import serializers
 from .models import Shop
 from django.db import transaction
+from django.contrib.auth import authenticate
 
 from django.core.exceptions import ValidationError as DjangoValidationError
 from django.contrib.auth.password_validation import (
@@ -55,3 +56,25 @@ class RegistrationSerializer(serializers.Serializer):
             )
 
         return user
+
+
+class LoginSerializer(serializers.Serializer):
+    phone = serializers.CharField(max_length=20)
+    password = serializers.CharField(write_only=True)
+
+    def validate(self, attrs):
+        user = authenticate(
+            request=self.context.get("request"),
+            username=attrs["phone"],
+            password=attrs["password"],
+        )
+
+        if user is None:
+            raise serializers.ValidationError(
+                {
+                    "detail": "Invalid username or password",
+                }
+            )
+
+        attrs["user"] = user
+        return attrs
