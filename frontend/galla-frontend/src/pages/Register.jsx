@@ -1,26 +1,47 @@
 import { useState } from "react";
+import { registerUser } from "../services/auth";
+import { handleAPIError } from "../utils/apiError";
 
 function Register() {
     const [showPassword, setShowPassword] = useState(false);
+
     const [username, setUsername] = useState("");
     const [shopName, setShopName] = useState("");
     const [phone, setPhone] = useState("");
     const [password, setPassword] = useState("");
+    const [loading, setLoading] = useState(false);
+    const [success, setSuccess] = useState("");
+    const [errors, setErrors] = useState({});
 
-    const handleSubmit = (e) => {
+    const handleSubmit = async (e) => {
         e.preventDefault();
+        setLoading(true);
+        setErrors({});
+        setSuccess("");
 
-        setUsername("");
-        setPassword("");
-        setPhone("");
-        setShopName("");
+        try {
+            await registerUser({
+                name: username,
+                shop_name: shopName,
+                phone,
+                password,
+            });
+
+            setSuccess("Account created successfully!");
+            setUsername("");
+            setShopName("");
+            setPhone("");
+            setPassword("");
+        } catch (error) {
+            setErrors(handleAPIError(error));
+        } finally {
+            setLoading(false);
+        }
     };
 
     return (
         <main className="flex min-h-screen items-center justify-center bg-gray-50 px-4 py-8">
-
             <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-sm sm:p-8">
-
                 <p className="text-xl font-bold text-blue-600">Galla</p>
 
                 <h1 className="mt-4 text-2xl font-bold text-gray-900">
@@ -32,7 +53,13 @@ function Register() {
                 </p>
 
                 <form onSubmit={handleSubmit} className="mt-6 space-y-4">
+                    {success && (
+                        <p className="text-sm font-medium text-green-700">{success}</p>
+                    )}
 
+                    {errors.general && (
+                        <p className="text-sm font-medium text-red-600">{errors.general}</p>
+                    )}
                     {/* Name */}
                     <div>
                         <label className="mb-1 block text-sm font-medium text-gray-700">
@@ -48,6 +75,9 @@ function Register() {
                             required
                             className="w-full rounded-lg border border-gray-300 px-4 py-3 outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100"
                         />
+                        {errors.name && (
+                            <p className="mt-1 text-sm text-red-600">{errors.name[0]}</p>
+                        )}
                     </div>
 
                     {/* Shop Name */}
@@ -65,6 +95,9 @@ function Register() {
                             required
                             className="w-full rounded-lg border border-gray-300 px-4 py-3 outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100"
                         />
+                        {errors.shop_name && (
+                            <p className="mt-1 text-sm text-red-600">{errors.shop_name[0]}</p>
+                        )}
                     </div>
 
                     {/* Phone */}
@@ -84,6 +117,9 @@ function Register() {
                             required
                             className="w-full rounded-lg border border-gray-300 px-4 py-3 outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100"
                         />
+                        {errors.phone && (
+                            <p className="mt-1 text-sm text-red-600">{errors.phone[0]}</p>
+                        )}
                     </div>
 
                     {/* Password */}
@@ -93,7 +129,6 @@ function Register() {
                         </label>
 
                         <div className="relative">
-
                             <input
                                 value={password}
                                 onChange={(e) => setPassword(e.target.value)}
@@ -112,8 +147,13 @@ function Register() {
                             >
                                 {showPassword ? "Hide" : "Show"}
                             </button>
-
                         </div>
+
+                        {errors.password && (
+                            <p className="mt-1 text-sm text-red-600">
+                                {errors.password.join(" ")}
+                            </p>
+                        )}
 
                         <p className="mt-1 text-xs text-gray-500">
                             At least 8 characters
@@ -123,11 +163,11 @@ function Register() {
                     {/* Submit */}
                     <button
                         type="submit"
-                        className="w-full cursor-pointer rounded-lg bg-blue-600 py-3 font-semibold text-white hover:bg-blue-700"
+                        disabled={loading}
+                        className="w-full cursor-pointer rounded-lg bg-blue-600 py-3 font-semibold text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60"
                     >
-                        Create account
+                        {loading ? "Creating..." : "Create account"}
                     </button>
-
                 </form>
             </div>
         </main>
