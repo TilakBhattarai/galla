@@ -2,17 +2,21 @@ import { useState } from "react";
 import { registerUser } from "../services/auth";
 import { handleAPIError } from "../utils/apiError";
 import { Eye, EyeOff } from "lucide-react"
+import { Link } from "react-router-dom"
+import { useNavigate } from "react-router-dom";
 
 function Register() {
     const [showPassword, setShowPassword] = useState(false);
 
-    const [username, setUsername] = useState("");
+    const [name, setName] = useState("");
     const [shopName, setShopName] = useState("");
     const [phone, setPhone] = useState("");
     const [password, setPassword] = useState("");
     const [loading, setLoading] = useState(false);
     const [success, setSuccess] = useState("");
     const [errors, setErrors] = useState({});
+
+    const navigate = useNavigate();
 
     const handleSubmit = async (e) => {
         e.preventDefault();
@@ -22,17 +26,18 @@ function Register() {
 
         try {
             await registerUser({
-                name: username,
+                name,
                 shop_name: shopName,
                 phone,
                 password,
             });
 
-            setSuccess("Account created successfully!");
-            setUsername("");
-            setShopName("");
-            setPhone("");
-            setPassword("");
+            navigate('/login', {
+                state: {
+                    successMessage: "Account created successfully. Please log in."
+                }
+            })
+
         } catch (error) {
             setErrors(handleAPIError(error));
         } finally {
@@ -69,8 +74,8 @@ function Register() {
 
                         <input
                             type="text"
-                            value={username}
-                            onChange={(e) => setUsername(e.target.value)}
+                            value={name}
+                            onChange={(e) => setName(e.target.value)}
                             name="name"
                             autoComplete="name"
                             required
@@ -107,19 +112,33 @@ function Register() {
                             Phone number
                         </label>
 
-                        <input
-                            type="tel"
-                            value={phone}
-                            onChange={(e) => setPhone(e.target.value)}
-                            name="phone"
-                            maxLength={10}
-                            inputMode="numeric"
-                            autoComplete="tel"
-                            required
-                            className="w-full rounded-lg border border-gray-300 px-4 py-3 outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100"
-                        />
+                        <div className="flex w-full overflow-hidden rounded-lg border border-gray-300 focus-within:border-blue-600 focus-within:ring-2 focus-within:ring-blue-100">
+
+                            <span className="flex items-center border-r border-gray-300 bg-gray-50 px-4 text-sm text-gray-600">
+                                +977
+                            </span>
+
+                            <input
+                                type="tel"
+                                value={phone}
+                                onChange={(e) =>
+                                    setPhone(e.target.value.replace(/\D/g, "").slice(0, 10))
+                                }
+                                name="phone"
+                                maxLength={10}
+                                inputMode="numeric"
+                                autoComplete="tel-national"
+                                required
+                                placeholder="98XXXXXXXX"
+                                className="w-full px-4 py-3 outline-none"
+                            />
+
+                        </div>
+
                         {errors.phone && (
-                            <p className="mt-1 text-sm text-red-600">{errors.phone[0]}</p>
+                            <p className="mt-1 text-sm text-red-600">
+                                {errors.phone[0]}
+                            </p>
                         )}
                     </div>
 
@@ -170,6 +189,15 @@ function Register() {
                         {loading ? "Creating..." : "Create account"}
                     </button>
                 </form>
+                <p className="mt-5 text-center text-sm text-gray-600">
+                    Already have an account?{" "}
+                    <Link
+                        to="/login"
+                        className="font-semibold text-blue-600 hover:text-blue-700"
+                    >
+                        Log in
+                    </Link>
+                </p>
             </div>
         </main>
     );
