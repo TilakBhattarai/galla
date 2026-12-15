@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { registerUser } from "../services/auth";
 import { handleAPIError } from "../utils/apiError";
+import { Eye, EyeOff } from "lucide-react"
 
 function Register() {
     const [showPassword, setShowPassword] = useState(false);
@@ -145,7 +146,7 @@ function Register() {
                                 type="button"
                                 className="absolute cursor-pointer inset-y-0 right-0 px-4 text-sm font-medium text-gray-500"
                             >
-                                {showPassword ? "Hide" : "Show"}
+                                {showPassword ? <EyeOff size={20} /> : <Eye size={20} />}
                             </button>
                         </div>
 
