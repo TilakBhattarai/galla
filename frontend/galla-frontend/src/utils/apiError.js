@@ -1,6 +1,12 @@
 export const handleAPIError = (error) => {
-    if (error.response?.status === 400 && typeof error.response.data === "object") {
-        return error.response.data;
+    const data = error.response?.data;
+
+    if (data && typeof data === "object") {
+        if (data.detail) {
+            return { general: data.detail };
+        }
+
+        return data;
     }
 
     if (error.response) {

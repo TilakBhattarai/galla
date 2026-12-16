@@ -1,28 +1,30 @@
+
 import { useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import { Eye, EyeOff } from "lucide-react";
+
 import { registerUser } from "../services/auth";
 import { handleAPIError } from "../utils/apiError";
-import { Eye, EyeOff } from "lucide-react"
-import { Link } from "react-router-dom"
-import { useNavigate } from "react-router-dom";
+import Loading from "../components/Loading";
 
 function Register() {
+    const navigate = useNavigate();
+
     const [showPassword, setShowPassword] = useState(false);
 
     const [name, setName] = useState("");
     const [shopName, setShopName] = useState("");
     const [phone, setPhone] = useState("");
     const [password, setPassword] = useState("");
-    const [loading, setLoading] = useState(false);
-    const [success, setSuccess] = useState("");
-    const [errors, setErrors] = useState({});
 
-    const navigate = useNavigate();
+    const [loading, setLoading] = useState(false);
+    const [errors, setErrors] = useState({});
 
     const handleSubmit = async (e) => {
         e.preventDefault();
+
         setLoading(true);
         setErrors({});
-        setSuccess("");
 
         try {
             await registerUser({
@@ -32,11 +34,12 @@ function Register() {
                 password,
             });
 
-            navigate('/login', {
+            navigate("/login", {
                 state: {
-                    successMessage: "Account created successfully. Please log in."
-                }
-            })
+                    successMessage:
+                        "Account created successfully. Please log in.",
+                },
+            });
 
         } catch (error) {
             setErrors(handleAPIError(error));
@@ -46,97 +49,137 @@ function Register() {
     };
 
     return (
-        <main className="flex min-h-screen items-center justify-center bg-gray-50 px-4 py-8">
-            <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-sm sm:p-8">
-                <p className="text-xl font-bold text-blue-600">Galla</p>
+        <main className="min-h-screen bg-[#fafaf8] px-4 py-8 sm:px-5 sm:py-12">
+            <div className="mx-auto w-full max-w-[640px]">
 
-                <h1 className="mt-4 text-2xl font-bold text-gray-900">
-                    Create your account
-                </h1>
+                {/* Branding */}
+                <div className="mb-6">
+                    <h1 className="text-2xl font-bold leading-tight tracking-tight text-[#172019] sm:text-[30px]">
+                        Galla
+                    </h1>
 
-                <p className="mt-1 text-sm text-gray-500">
-                    Get started with Galla and manage your business more easily.
-                </p>
+                    <p className="mt-0.5 text-sm text-[#515b53] sm:text-xl">
+                        Your shop's udharo khata
+                    </p>
+                </div>
 
-                <form onSubmit={handleSubmit} className="mt-6 space-y-4">
-                    {success && (
-                        <p className="text-sm font-medium text-green-700">{success}</p>
-                    )}
+                {/* Heading */}
+                <div className="mb-7 sm:mb-9">
+                    <h2 className="text-[28px] font-bold tracking-tight text-[#172019] sm:text-[42px]">
+                        Create your account
+                    </h2>
 
-                    {errors.general && (
-                        <p className="text-sm font-medium text-red-600">{errors.general}</p>
-                    )}
+                    <p className="mt-1.5 text-base text-[#515b53] sm:mt-2 sm:text-[22px]">
+                        Get started with Galla and manage your business more easily.
+                    </p>
+                </div>
+
+                {/* General Error */}
+                {errors.general && (
+                    <div
+                        role="alert"
+                        className="mb-5 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"
+                    >
+                        {errors.general}
+                    </div>
+                )}
+
+                {/* Registration Form */}
+                <form onSubmit={handleSubmit} className="space-y-5 sm:space-y-6">
+
                     {/* Name */}
                     <div>
-                        <label className="mb-1 block text-sm font-medium text-gray-700">
+                        <label
+                            htmlFor="name"
+                            className="mb-2 block text-sm font-semibold text-[#172019] sm:text-lg"
+                        >
                             Your name
                         </label>
 
                         <input
+                            id="name"
                             type="text"
+                            name="name"
                             value={name}
                             onChange={(e) => setName(e.target.value)}
-                            name="name"
                             autoComplete="name"
                             required
-                            className="w-full rounded-lg border border-gray-300 px-4 py-3 outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100"
+                            aria-invalid={!!errors.name}
+                            className="h-14 w-full rounded-lg border border-[#c9cec8] bg-white px-4 text-base text-[#172019] outline-none transition focus:border-[#00532c] focus:ring-2 focus:ring-[#00532c]/10 sm:h-[64px] sm:rounded-xl sm:px-5 sm:text-lg"
                         />
+
                         {errors.name && (
-                            <p className="mt-1 text-sm text-red-600">{errors.name[0]}</p>
+                            <p className="mt-1.5 text-sm text-red-600">
+                                {errors.name[0]}
+                            </p>
                         )}
                     </div>
 
                     {/* Shop Name */}
                     <div>
-                        <label className="mb-1 block text-sm font-medium text-gray-700">
+                        <label
+                            htmlFor="shop_name"
+                            className="mb-2 block text-sm font-semibold text-[#172019] sm:text-lg"
+                        >
                             Shop / Business name
                         </label>
 
                         <input
-                            value={shopName}
-                            onChange={(e) => setShopName(e.target.value)}
+                            id="shop_name"
                             type="text"
                             name="shop_name"
+                            value={shopName}
+                            onChange={(e) => setShopName(e.target.value)}
                             autoComplete="organization"
                             required
-                            className="w-full rounded-lg border border-gray-300 px-4 py-3 outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100"
+                            aria-invalid={!!errors.shop_name}
+                            className="h-14 w-full rounded-lg border border-[#c9cec8] bg-white px-4 text-base text-[#172019] outline-none transition focus:border-[#00532c] focus:ring-2 focus:ring-[#00532c]/10 sm:h-[64px] sm:rounded-xl sm:px-5 sm:text-lg"
                         />
+
                         {errors.shop_name && (
-                            <p className="mt-1 text-sm text-red-600">{errors.shop_name[0]}</p>
+                            <p className="mt-1.5 text-sm text-red-600">
+                                {errors.shop_name[0]}
+                            </p>
                         )}
                     </div>
 
-                    {/* Phone */}
+                    {/* Phone Number */}
                     <div>
-                        <label className="mb-1 block text-sm font-medium text-gray-700">
+                        <label
+                            htmlFor="phone"
+                            className="mb-2 block text-sm font-semibold text-[#172019] sm:text-lg"
+                        >
                             Phone number
                         </label>
 
-                        <div className="flex w-full overflow-hidden rounded-lg border border-gray-300 focus-within:border-blue-600 focus-within:ring-2 focus-within:ring-blue-100">
+                        <div className="flex h-14 w-full overflow-hidden rounded-lg border border-[#c9cec8] bg-white transition focus-within:border-[#00532c] focus-within:ring-2 focus-within:ring-[#00532c]/10 sm:h-[64px] sm:rounded-xl">
 
-                            <span className="flex items-center border-r border-gray-300 bg-gray-50 px-4 text-sm text-gray-600">
+                            <div className="flex shrink-0 items-center border-r border-[#c9cec8] bg-[#f3f4f1] px-4 text-sm font-medium text-[#303a32] sm:px-5 sm:text-lg">
                                 +977
-                            </span>
+                            </div>
 
                             <input
+                                id="phone"
                                 type="tel"
+                                name="phone"
                                 value={phone}
                                 onChange={(e) =>
-                                    setPhone(e.target.value.replace(/\D/g, "").slice(0, 10))
+                                    setPhone(
+                                        e.target.value.replace(/\D/g, "").slice(0, 10)
+                                    )
                                 }
-                                name="phone"
                                 maxLength={10}
                                 inputMode="numeric"
                                 autoComplete="tel-national"
-                                required
                                 placeholder="98XXXXXXXX"
-                                className="w-full px-4 py-3 outline-none"
+                                required
+                                aria-invalid={!!errors.phone}
+                                className="min-w-0 flex-1 bg-transparent px-4 text-base text-[#172019] outline-none placeholder:text-[#999f99] sm:px-5 sm:text-lg"
                             />
-
                         </div>
 
                         {errors.phone && (
-                            <p className="mt-1 text-sm text-red-600">
+                            <p className="mt-1.5 text-sm text-red-600">
                                 {errors.phone[0]}
                             </p>
                         )}
@@ -144,60 +187,83 @@ function Register() {
 
                     {/* Password */}
                     <div>
-                        <label className="mb-1 block text-sm font-medium text-gray-700">
+                        <label
+                            htmlFor="password"
+                            className="mb-2 block text-sm font-semibold text-[#172019] sm:text-lg"
+                        >
                             Password
                         </label>
 
-                        <div className="relative">
+                        <div className="flex h-14 items-center rounded-lg border border-[#c9cec8] bg-white px-4 transition focus-within:border-[#00532c] focus-within:ring-2 focus-within:ring-[#00532c]/10 sm:h-[64px] sm:rounded-xl sm:px-5">
+
                             <input
+                                id="password"
+                                type={showPassword ? "text" : "password"}
+                                name="password"
                                 value={password}
                                 onChange={(e) => setPassword(e.target.value)}
-                                name="password"
                                 minLength={8}
                                 autoComplete="new-password"
                                 required
-                                type={showPassword ? "text" : "password"}
-                                className="w-full rounded-lg border border-gray-300 px-4 py-3 pr-16 outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100"
+                                aria-invalid={!!errors.password}
+                                placeholder="Enter your password"
+                                className="min-w-0 flex-1 bg-transparent text-base text-[#172019] outline-none placeholder:text-[#999f99] sm:text-lg"
                             />
 
                             <button
-                                onClick={() => setShowPassword(!showPassword)}
                                 type="button"
-                                className="absolute cursor-pointer inset-y-0 right-0 px-4 text-sm font-medium text-gray-500"
+                                onClick={() => setShowPassword(!showPassword)}
+                                aria-label={
+                                    showPassword ? "Hide password" : "Show password"
+                                }
+                                className="ml-3 shrink-0 text-[#465149] transition hover:text-[#00532c]"
                             >
-                                {showPassword ? <EyeOff size={20} /> : <Eye size={20} />}
+                                {showPassword ? (
+                                    <EyeOff size={21} strokeWidth={1.8} />
+                                ) : (
+                                    <Eye size={21} strokeWidth={1.8} />
+                                )}
                             </button>
                         </div>
 
-                        {errors.password && (
-                            <p className="mt-1 text-sm text-red-600">
+                        {errors.password ? (
+                            <p className="mt-1.5 text-sm text-red-600">
                                 {errors.password.join(" ")}
                             </p>
+                        ) : (
+                            <p className="mt-1.5 text-xs text-[#737c74]">
+                                At least 8 characters
+                            </p>
                         )}
-
-                        <p className="mt-1 text-xs text-gray-500">
-                            At least 8 characters
-                        </p>
                     </div>
 
-                    {/* Submit */}
+                    {/* Submit Button */}
                     <button
                         type="submit"
                         disabled={loading}
-                        className="w-full cursor-pointer rounded-lg bg-blue-600 py-3 font-semibold text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60"
+                        className="flex h-14 w-full items-center justify-center rounded-lg bg-[#004b29] text-base font-semibold text-white transition-colors hover:bg-[#003d21] active:bg-[#00351d] disabled:cursor-not-allowed disabled:opacity-60 sm:h-[72px] sm:rounded-xl sm:text-lg"
                     >
-                        {loading ? "Creating..." : "Create account"}
+                        {loading ? (
+                            <Loading size="sm" />
+                        ) : (
+                            "Create account"
+                        )}
                     </button>
                 </form>
-                <p className="mt-5 text-center text-sm text-gray-600">
-                    Already have an account?{" "}
-                    <Link
-                        to="/login"
-                        className="font-semibold text-blue-600 hover:text-blue-700"
-                    >
-                        Log in
-                    </Link>
-                </p>
+
+                {/* Login Link */}
+                <div className="mt-7 border-t border-[#d9ddd7] pt-5 sm:mt-9">
+                    <p className="text-center text-sm text-[#515b53] sm:text-xl">
+                        Already have an account?{" "}
+                        <Link
+                            to="/login"
+                            className="ml-1 font-semibold text-[#004b29] transition-colors hover:text-[#006438] hover:underline"
+                        >
+                            Log in
+                        </Link>
+                    </p>
+                </div>
+
             </div>
         </main>
     );
