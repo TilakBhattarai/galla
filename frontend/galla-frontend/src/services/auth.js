@@ -8,3 +8,11 @@ export const registerUser = (data) => {
 export const loginUser = (data) => {
     return api.post("/auth/login/", data); // Post request with the data of the user that register.
 }
+
+export const refreshAccessToken = () => {
+    return api.post("/auth/refresh/");
+}
+
+export const logoutUser = () => {
+    return api.post("/auth/logout/");
+}

@@ -1,33 +1,69 @@
-import { useEffect } from "react";
-import { useLocation, useNavigate } from "react-router-dom"
+
+import { useEffect, useState } from "react";
+import { handleAPIError } from "../utils/apiError";
+import { useAuth } from "../context/AuthContext";
+import Loading from "../components/Loading";
 
 const Dashboard = () => {
-    const location = useLocation();
-    const navigate = useNavigate();
-    const successMessage = location.state?.successMessage;
+    const [loading, setLoading] = useState(false);
+    const [errors, setErrors] = useState({});
+
+    const { logout, loginMessage, clearLoginMessage } = useAuth();
+    const message = loginMessage;
+
 
     useEffect(() => {
-        if (!successMessage) return;
+        if (!loginMessage) return;
 
-        const timer = setTimeout(() => {
-            navigate("/dashboard", { replace: true, state: null });
-        }, 4000);
+        const timer = setTimeout(clearLoginMessage, 4000);
 
         return () => clearTimeout(timer);
-    }, [successMessage, navigate]);
+    }, [loginMessage, clearLoginMessage]);
+
+    const handleLogout = async () => {
+        setLoading(true);
+        setErrors({});
+
+        try {
+            await logout();
+        } catch (error) {
+            setErrors(handleAPIError(error));
+        } finally {
+            setLoading(false);
+        }
+    };
 
     return (
         <div>
-            {successMessage && (
+            {message && (
                 <p className="text-sm font-medium text-green-700">
-                    {successMessage}
+                    {message}
                 </p>
             )}
 
             <div>Dashboard</div>
+
+            {errors.general && (
+                <p className="text-sm text-red-600">
+                    {errors.general}
+                </p>
+            )}
+
+            <button
+                onClick={handleLogout}
+                disabled={loading}
+            >
+                {loading ? (
+                    <>
+                        Logging out...
+                        <Loading size="sm" />
+                    </>
+                ) : (
+                    "Logout"
+                )}
+            </button>
         </div>
+    );
+};
 
-    )
-}
-
-export default Dashboard
+export default Dashboard;

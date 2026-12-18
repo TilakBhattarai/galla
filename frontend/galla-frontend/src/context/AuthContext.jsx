@@ -1,23 +1,65 @@
-import { createContext, useContext, useState } from "react"
-import { loginUser } from "../services/auth"
+import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react"
+import { loginUser, logoutUser } from "../services/auth"
 
 const AuthContext = createContext(null);
 
 export const AuthProvider = ({ children }) => {
     const [accessToken, setAccessToken] = useState(null);
+    const [logoutMessage, setLogoutMessage] = useState("");
+    const [loginMessage, setLoginMessage] = useState("");
+    const [loading, setLoading] = useState(true);
+    const called = useRef(false);
 
     const login = async (data) => {
+        setLogoutMessage("");
         const response = await loginUser(data);
+        setLoginMessage("Welcome back! You have logged in successfully.");
 
         setAccessToken(response.data.access);
         return response;
     }
 
     const logout = async () => {
-        setAccessToken(null);
+
+        try {
+            await logoutUser();
+            setLoginMessage("");
+            setLogoutMessage("Logged out successfully!");
+
+        } finally {
+            setAccessToken(null);
+        }
     }
 
-    return <AuthContext.Provider value={{ accessToken, login, logout, isAuthenticated: Boolean(accessToken) }}>
+    const clearLogoutMessage = useCallback(() => setLogoutMessage(""), []);
+    const clearLoginMessage = useCallback(() => setLoginMessage(""), []);
+
+    async function checkLogin() {
+        try {
+            const res = await fetch("/api/auth/refresh/", {
+                method: "POST",
+                credentials: "include"
+            })
+
+            if (res.ok) {
+                const data = await res.json();
+
+                setAccessToken(data.access);
+            }
+        }
+        catch (error) {
+            console.log(error);
+        } finally {
+            setLoading(false);
+        }
+    }
+    useEffect(() => {
+        if (called.current) return;
+        called.current = true;
+        checkLogin();
+    }, [])
+
+    return <AuthContext.Provider value={{ accessToken, login, logout, loading, checkLogin, isAuthenticated: Boolean(accessToken), clearLogoutMessage, logoutMessage, clearLoginMessage, loginMessage }}>
         {children}
     </AuthContext.Provider>
 }

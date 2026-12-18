@@ -1,14 +1,23 @@
 import { Navigate, Outlet } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
+import Loading from "./Loading";
 
 const PublicRoute = () => {
-    const { isAuthenticated } = useAuth();
+    const { loading, accessToken } = useAuth();
 
-    return isAuthenticated ? (
-        <Navigate to="/dashboard" replace />
-    ) : (
-        <Outlet />
-    );
+    if (loading) {
+        return (
+            <Loading
+                fullScreen
+                size="xl"
+                message="Checking your session..."
+            />
+        );
+    }
+
+    if (accessToken) return <Navigate to="/dashboard" replace />
+
+    return <Outlet />
 };
 
 export default PublicRoute;

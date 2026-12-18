@@ -10,15 +10,16 @@ const Login = () => {
     const location = useLocation();
     const navigate = useNavigate();
 
-    const successMessage = location.state?.successMessage;
-
     const [phone, setPhone] = useState("");
     const [password, setPassword] = useState("");
     const [showPassword, setShowPassword] = useState(false);
 
     const [loading, setLoading] = useState(false);
     const [errors, setErrors] = useState({});
-    const { login } = useAuth();
+    const { login, logoutMessage, clearLogoutMessage } = useAuth();
+
+    const successMessage = location.state?.successMessage;
+    const message = successMessage || logoutMessage;
 
     useEffect(() => {
         if (!successMessage) return;
@@ -29,6 +30,14 @@ const Login = () => {
 
         return () => clearTimeout(timer);
     }, [successMessage, navigate]);
+
+    useEffect(() => {
+        if (!logoutMessage) return;
+
+        const timer = setTimeout(clearLogoutMessage, 4000);
+
+        return () => clearTimeout(timer);
+    }, [logoutMessage, clearLogoutMessage]);
 
     const handleLogin = async (e) => {
         e.preventDefault();
@@ -42,11 +51,7 @@ const Login = () => {
                 password,
             });
 
-            navigate("/dashboard", {
-                state: {
-                    successMessage: "Welcome back! You have logged in successfully.",
-                },
-            });
+            navigate("/dashboard");
 
         } catch (error) {
             setErrors(handleAPIError(error));
@@ -82,7 +87,7 @@ const Login = () => {
                 </div>
 
                 {/* Success Message */}
-                {successMessage && (
+                {message && (
                     <div
                         role="status"
                         className="mb-5 flex items-start gap-2.5 rounded-lg border border-[#c9e5d1] bg-[#eff8f1] px-3.5 py-3 sm:mb-7 sm:gap-3 sm:rounded-xl sm:px-4 sm:py-3.5"
@@ -93,7 +98,7 @@ const Login = () => {
                         />
 
                         <p className="text-sm font-medium leading-5 text-[#176337]">
-                            {successMessage}
+                            {message}
                         </p>
                     </div>
                 )}

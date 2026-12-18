@@ -12,10 +12,12 @@ from rest_framework_simplejwt.exceptions import TokenError
 class RegisterView(CreateAPIView):
     permission_classes = [AllowAny]
     serializer_class = RegistrationSerializer
+    throttle_scope = "register"
 
 
 class LoginView(APIView):
     permission_classes = [AllowAny]
+    throttle_scope = "login"
 
     def post(self, request):
         serializer = LoginSerializer(
