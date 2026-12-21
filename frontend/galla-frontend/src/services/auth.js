@@ -16,3 +16,7 @@ export const refreshAccessToken = () => {
 export const logoutUser = () => {
     return api.post("/auth/logout/");
 }
+
+export const getCustomers = () => {
+    return api.get("/customers/"); // /api adds here automatically
+}

@@ -23,6 +23,6 @@ class CustomerSerializer(serializers.ModelSerializer):
         request = self.context["request"]
 
         if Customer.objects.filter(owner=request.user, phone=value).exists():
-            raise serializers.ValidationError("Phone number is already registered")
+            raise serializers.ValidationError("Phone number is already registered.")
 
         return value

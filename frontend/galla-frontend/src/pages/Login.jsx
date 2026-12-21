@@ -51,7 +51,7 @@ const Login = () => {
                 password,
             });
 
-            navigate("/dashboard");
+            navigate("/customers");
 
         } catch (error) {
             setErrors(handleAPIError(error));

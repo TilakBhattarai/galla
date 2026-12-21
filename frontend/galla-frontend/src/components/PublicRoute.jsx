@@ -15,7 +15,7 @@ const PublicRoute = () => {
         );
     }
 
-    if (accessToken) return <Navigate to="/dashboard" replace />
+    if (accessToken) return <Navigate to="/customers" replace />
 
     return <Outlet />
 };

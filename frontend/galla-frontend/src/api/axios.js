@@ -12,4 +12,17 @@ const api = axios.create({ // Create a reusable axios instance
     }
 });
 
+let accessToken = null;
+
+export const setAPIToken = (token) => {
+    accessToken = token;
+}
+
+api.interceptors.request.use((config) => { // Run this before sending the requests
+    if (accessToken) {
+        config.headers.Authorization = `Bearer ${accessToken}`; // Keeping the access token in the header
+    }
+    return config;
+})
+
 export default api; // Export the configured API so other files can use it

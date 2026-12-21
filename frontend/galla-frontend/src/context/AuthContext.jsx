@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react"
 import { loginUser, logoutUser } from "../services/auth"
+import { setAPIToken } from "../api/axios";
 
 const AuthContext = createContext(null);
 
@@ -15,6 +16,7 @@ export const AuthProvider = ({ children }) => {
         const response = await loginUser(data);
         setLoginMessage("Welcome back! You have logged in successfully.");
 
+        setAPIToken(response.data.access);
         setAccessToken(response.data.access);
         return response;
     }
@@ -28,6 +30,7 @@ export const AuthProvider = ({ children }) => {
 
         } finally {
             setAccessToken(null);
+            setAPIToken(null);
         }
     }
 
@@ -45,6 +48,7 @@ export const AuthProvider = ({ children }) => {
                 const data = await res.json();
 
                 setAccessToken(data.access);
+                setAPIToken(data.access);
             }
         }
         catch (error) {
