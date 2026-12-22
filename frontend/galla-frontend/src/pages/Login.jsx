@@ -5,6 +5,7 @@ import { Eye, EyeOff, CheckCircle2 } from "lucide-react";
 import Loading from "../components/Loading";
 import { handleAPIError } from "../utils/apiError";
 import { useAuth } from "../context/AuthContext";
+import StatusMessage from "../components/StatusMessage";
 
 const Login = () => {
     const location = useLocation();
@@ -51,6 +52,7 @@ const Login = () => {
                 password,
             });
 
+
             navigate("/customers");
 
         } catch (error) {
@@ -88,21 +90,8 @@ const Login = () => {
 
                 {/* Success Message */}
                 {message && (
-                    <div
-                        role="status"
-                        className="mb-5 flex items-start gap-2.5 rounded-lg border border-[#c9e5d1] bg-[#eff8f1] px-3.5 py-3 sm:mb-7 sm:gap-3 sm:rounded-xl sm:px-4 sm:py-3.5"
-                    >
-                        <CheckCircle2
-                            size={20}
-                            className="mt-0.5 shrink-0 text-[#16733b]"
-                        />
-
-                        <p className="text-sm font-medium leading-5 text-[#176337]">
-                            {message}
-                        </p>
-                    </div>
+                    <StatusMessage message={message} />
                 )}
-
                 {/* Login Form */}
                 <form
                     onSubmit={handleLogin}

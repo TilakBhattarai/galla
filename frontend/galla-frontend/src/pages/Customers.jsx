@@ -1,9 +1,12 @@
-import { useEffect, useState } from "react";
+import { useState, useEffect } from "react";
 import { handleAPIError } from "../utils/apiError";
-import { getCustomers } from "../services/auth";
 import { User, Search, ChevronRight, LogOut } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 import { formatRelativeDate } from "../utils/formatDate";
+import ConfirmModal from "../components/ConfirmModal";
+import { useQuery, useIsRestoring } from "@tanstack/react-query";
+import { customersQuery } from "../queries/customers";
+import StatusMessage from "../components/StatusMessage";
 
 const formatRs = (n) => `Rs. ${Number(n || 0).toLocaleString("en-IN")}`;
 
@@ -15,30 +18,17 @@ const TABS = [
 export default function Customers() {
     const [query, setQuery] = useState("");
     const [tab, setTab] = useState("customers");
-    const [loading, setLoading] = useState(false);
-    const [errors, setErrors] = useState("");
-    const [customers, setCustomers] = useState([])
-    const { logout } = useAuth();
+    const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
 
-    const fetchCustomers = async () => {
-        setLoading(true);
-        setErrors("");
+    const { logout, loginMessage, clearLoginMessage } = useAuth();
+    const isRestoring = useIsRestoring();
 
-        try {
-            const response = await getCustomers();
-            setCustomers(response.data);
-            console.log(response.data);
-        } catch (error) {
-            setErrors(handleAPIError(error));
-        } finally {
-            setLoading(false);
-        }
-    }
+    const { data: customers = [], isPending, error } =
+        useQuery({ ...customersQuery, retry: 1 });
 
-    useEffect(() => {
-        fetchCustomers();
-    }, [])
+    const loading = isPending && !isRestoring;
 
+    const errors = error ? handleAPIError(error) : "";
 
     const totalToCollect = customers.reduce((sum, c) => sum + Number(c.balance || 0), 0);
 
@@ -49,6 +39,19 @@ export default function Customers() {
 
     const errorMessage =
         typeof errors === "string" ? errors : errors?.message || errors?.detail || "";
+
+    const formatName = (n) =>
+        n ? n.trim().charAt(0).toUpperCase() + n.trim().slice(1) : "";
+
+    useEffect(() => {
+        if (!loginMessage) return;
+
+        const timer = setTimeout(() => {
+            clearLoginMessage();
+        }, 4000);
+
+        return () => clearTimeout(timer);
+    }, [loginMessage, clearLoginMessage]);
 
     return (
         <div className="min-h-dvh bg-white sm:bg-gray-100 sm:py-6">
@@ -72,16 +75,34 @@ export default function Customers() {
                             <User size={20} strokeWidth={1.75} />
                         </button>
 
+                        {showLogoutConfirm && (
+                            <ConfirmModal
+                                open={showLogoutConfirm}
+                                title="Log out?"
+                                message="Are you sure you want to log out?"
+                                confirmText="Log out"
+                                onConfirm={async () => {
+                                    await logout();
+                                    setShowLogoutConfirm(false);
+                                }}
+                                onCancel={() => setShowLogoutConfirm(false)}
+                            />
+                        )}
+
                         <button
                             type="button"
                             aria-label="Log out"
-                            onClick={logout}
+                            onClick={() => setShowLogoutConfirm(true)}
                             className="flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-full text-gray-800 hover:bg-black/5"
                         >
                             <LogOut size={20} strokeWidth={1.75} />
                         </button>
                     </div>
                 </header>
+
+                {loginMessage && (
+                    <StatusMessage message={loginMessage} />
+                )}
 
                 <div className="flex shrink-0 items-center justify-between gap-3 border-b border-gray-200 px-4 py-4 sm:px-6 sm:py-5 lg:px-8">
                     <span className="text-sm text-gray-600">Total to collect</span>
@@ -125,7 +146,7 @@ export default function Customers() {
                                 className="flex min-h-[64px] w-full items-center justify-between gap-3 py-3 text-left hover:bg-black/[0.02]"
                             >
                                 <div className="min-w-0">
-                                    <p className="truncate font-semibold text-gray-900">{c.name}</p>
+                                    <p className="truncate font-semibold text-gray-900">{formatName(c.name)}</p>
                                     <p className="mt-0.5 truncate text-xs text-gray-600">
                                         {c.phone} · {formatRelativeDate(c.created_at)}
                                     </p>
@@ -140,7 +161,7 @@ export default function Customers() {
                         </li>
                     ))}
 
-                    {!loading && !errorMessage && visible.length === 0 && (
+                    {!isRestoring && !loading && !errorMessage && visible.length === 0 && (
                         <li className="py-10 text-center text-sm text-gray-600">
                             No customer found
                         </li>

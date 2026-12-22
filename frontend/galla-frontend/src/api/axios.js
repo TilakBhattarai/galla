@@ -14,15 +14,23 @@ const api = axios.create({ // Create a reusable axios instance
 
 let accessToken = null;
 
+let release;
+let authReady = localStorage.getItem("hasSession")
+    ? new Promise((resolve) => (release = resolve))
+    : Promise.resolve();
+
+export const releaseRequests = () => release?.();
+
 export const setAPIToken = (token) => {
     accessToken = token;
 }
 
-api.interceptors.request.use((config) => { // Run this before sending the requests
+api.interceptors.request.use(async (config) => {
+    await authReady; // refresh poora hone tak ruko
     if (accessToken) {
-        config.headers.Authorization = `Bearer ${accessToken}`; // Keeping the access token in the header
+        config.headers.Authorization = `Bearer ${accessToken}`;
     }
     return config;
-})
+});
 
 export default api; // Export the configured API so other files can use it
