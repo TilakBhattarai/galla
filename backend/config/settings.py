@@ -105,6 +105,7 @@ DATABASES = {
         "OPTIONS": {
             "sslmode": os.getenv("DB_SSLMODE", "require"),
         },
+        "CONN_MAX_AGE": 60,
     }
 }
 # Password validation

@@ -4,6 +4,8 @@ from .serializers import CustomerSerializer
 from rest_framework.generics import ListCreateAPIView
 from django.db.models import DecimalField, Sum, Q
 from django.db.models.functions import Coalesce
+from time import perf_counter
+from django.db import connection, reset_queries
 
 
 class CustomerListCreateAPIView(ListCreateAPIView):
