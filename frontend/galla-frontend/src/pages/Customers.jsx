@@ -4,9 +4,12 @@ import { User, Search, ChevronRight, LogOut } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 import { formatRelativeDate } from "../utils/formatDate";
 import ConfirmModal from "../components/ConfirmModal";
+import AddCustomerModal from "../components/AddCustomerModal";
 import { useQuery, useIsRestoring } from "@tanstack/react-query";
 import { customersQuery } from "../queries/customers";
 import StatusMessage from "../components/StatusMessage";
+import { meQuery } from "../queries/me";
+import { Link } from "react-router-dom";
 
 const formatRs = (n) => `Rs. ${Number(n || 0).toLocaleString("en-IN")}`;
 
@@ -19,12 +22,15 @@ export default function Customers() {
     const [query, setQuery] = useState("");
     const [tab, setTab] = useState("customers");
     const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
+    const [showAddCustomer, setShowAddCustomer] = useState(false);
 
     const { logout, loginMessage, clearLoginMessage } = useAuth();
     const isRestoring = useIsRestoring();
 
     const { data: customers = [], isPending, error } =
         useQuery({ ...customersQuery, retry: 1 });
+
+    const { data: me } = useQuery({ ...meQuery, retry: 1 })
 
     const loading = isPending && !isRestoring;
 
@@ -53,6 +59,8 @@ export default function Customers() {
         return () => clearTimeout(timer);
     }, [loginMessage, clearLoginMessage]);
 
+    console.log(customers)
+
     return (
         <div className="min-h-dvh bg-white sm:bg-gray-100 sm:py-6">
             <div className="mx-auto flex h-dvh w-full flex-col overflow-hidden bg-[#F7FAF6] sm:h-[calc(100dvh-3rem)] sm:max-w-xl sm:rounded-xl sm:border sm:border-gray-200 sm:shadow-sm lg:max-w-2xl">
@@ -63,17 +71,13 @@ export default function Customers() {
                             Galla
                         </p>
                         <h1 className="truncate text-base font-semibold leading-tight text-gray-900 sm:text-lg">
-                            Thapa Kirana Pasal
+                            {me?.shop_name ?? "My Shop"}
                         </h1>
                     </div>
                     <div className="flex items-center">
-                        <button
-                            type="button"
-                            aria-label="Profile"
-                            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-gray-800 hover:bg-black/5"
-                        >
+                        <Link to="/profile" aria-label="Profile" className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-gray-800 hover:bg-black/5">
                             <User size={20} strokeWidth={1.75} />
-                        </button>
+                        </Link>
 
                         {showLogoutConfirm && (
                             <ConfirmModal
@@ -172,6 +176,7 @@ export default function Customers() {
                     <div className="px-4 pt-4 sm:px-6 lg:px-8">
                         <button
                             type="button"
+                            onClick={() => setShowAddCustomer(true)}
                             className="h-12 w-full rounded-md cursor-pointer bg-[#043B1C] text-sm font-bold text-white hover:bg-[#06502A] active:bg-[#032D15]"
                         >
                             Add customer
@@ -198,6 +203,15 @@ export default function Customers() {
                     </nav>
                 </div>
             </div>
+
+            {showAddCustomer && (
+                <AddCustomerModal
+                    open={showAddCustomer}
+                    onClose={() => setShowAddCustomer(false)}
+                />
+            )}
+
+
         </div>
     );
 }

@@ -27,7 +27,7 @@ const Login = () => {
 
         const timer = setTimeout(() => {
             navigate("/login", { replace: true, state: null });
-        }, 4000);
+        }, 2000);
 
         return () => clearTimeout(timer);
     }, [successMessage, navigate]);

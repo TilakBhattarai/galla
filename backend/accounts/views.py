@@ -1,5 +1,5 @@
-from rest_framework.generics import CreateAPIView
-from rest_framework.permissions import AllowAny
+from rest_framework.generics import CreateAPIView, RetrieveAPIView
+from rest_framework.permissions import AllowAny, IsAuthenticated
 from .serializers import RegistrationSerializer, LoginSerializer
 from rest_framework.views import APIView
 from rest_framework_simplejwt.tokens import RefreshToken
@@ -7,6 +7,7 @@ from rest_framework.response import Response
 from rest_framework import status
 from django.conf import settings
 from rest_framework_simplejwt.exceptions import TokenError
+from .serializers import MeSerializer
 
 
 class RegisterView(CreateAPIView):
@@ -124,3 +125,11 @@ class LogoutView(APIView):
         )
 
         return response
+
+
+class MeView(RetrieveAPIView):
+    serializer_class = MeSerializer
+    permission_classes = [IsAuthenticated]
+
+    def get_object(self):
+        return self.request.user

@@ -78,3 +78,9 @@ class LoginSerializer(serializers.Serializer):
 
         attrs["user"] = user
         return attrs
+
+
+class MeSerializer(serializers.Serializer):
+    name = serializers.CharField(source="first_name", read_only=True)
+    phone = serializers.CharField(source="username", read_only=True)
+    shop_name = serializers.CharField(source="shop.name", read_only=True)

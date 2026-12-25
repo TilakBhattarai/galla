@@ -18,5 +18,13 @@ export const logoutUser = () => {
 }
 
 export const getCustomers = () => {
-    return api.get("/customers/"); // /api adds here automatically
+    return api.get("/customers/");
+}
+
+export const createCustomer = (data) => {
+    return api.post("/customers/", data);
+}
+
+export const getMe = () => {
+    return api.get("/auth/me/");
 }
