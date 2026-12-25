@@ -1,14 +1,13 @@
 # Galla
 
-Galla is a digital Udhaar Khata application designed to help local shopkeepers manage customer records, track credit and payment transactions, and organize their daily business records.
+Galla is a digital Udhaar Khata application that helps local shopkeepers manage customer records and track credit and payments.
 
 ## Tech Stack
 
-- Frontend: React
-- Styling: Tailwind CSS
-- Backend: Django REST Framework
+- Frontend: React, Tailwind CSS, TanStack Query
+- Backend: Django, Django REST Framework
 - Database: PostgreSQL (Supabase)
-- Authentication: JWT
+- Authentication: JWT (access token in memory, refresh token in an httpOnly cookie)
 
 ## Project Structure
 
@@ -16,20 +15,25 @@ Galla is a digital Udhaar Khata application designed to help local shopkeepers m
 - `backend/` - Django REST API
 - `docs/` - Project documentation
 
-## Core Features (V1)
+## Features
 
-- Customer record management
-- Credit and payment transaction tracking
-- Transaction history
-- Optional repayment due dates
-- Customer-specific ledger records
+### Completed
+
+- Shop owner registration, login and logout
+- Session restore on page reload
+- Rate limiting on login and registration
+- Customer list with search and balance
+- Add customer
+- View-only profile page
+
+### Planned for V1
+
+- Customer details, edit and delete
+- Customer ledger with transaction history
+- Credit and payment entries with optional due dates
+- Overdue list
+- Deployment (Vercel and Render) and PWA support
 
 ## Development Status
 
-Currently in development.
-
-- Backend environment and configuration completed.
-- JWT authentication configured.
-- Supabase PostgreSQL connected.
-- Customer and Transaction models defined.
-- Database migrations and API implementation are next.
+In development. Authentication, customer listing and creation, and the profile page are working. Transaction APIs and the customer ledger are next.

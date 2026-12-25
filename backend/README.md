@@ -6,7 +6,7 @@ Django REST Framework backend for Galla.
 
 - Django
 - Django REST Framework
-- PostgreSQL
+- PostgreSQL (Supabase)
 - Simple JWT
 
 ## Setup
@@ -57,7 +57,6 @@ Keep your `.env` file private. Never commit secrets to GitHub.
 ### 5. Database Migrations
 
 ```bash
-python manage.py makemigrations
 python manage.py migrate
 ```
 
@@ -69,16 +68,23 @@ python manage.py runserver
 
 ## Django Apps
 
-- `accounts/` - User authentication
+- `accounts/` - Authentication and profile
 - `customers/` - Customer management
 - `ledger/` - Credit and payment transactions
 
+## API Endpoints
+
+| Method | Endpoint | Description |
+|---|---|---|
+| POST | `/api/auth/register/` | Register a shop owner |
+| POST | `/api/auth/login/` | Log in |
+| POST | `/api/auth/refresh/` | Refresh access token |
+| POST | `/api/auth/logout/` | Log out |
+| GET | `/api/auth/me/` | Current user and shop name |
+| GET, POST | `/api/customers/` | List and add customers |
+
 ## Current Progress
 
-- Django and Django REST Framework configured.
-- JWT authentication configured using Simple JWT.
-- Supabase PostgreSQL connection established.
-- Initial Django migrations completed.
-- Customer and Transaction models defined.
-
-Backend API development is in progress.
+- Authentication with rate limiting is working.
+- Customer list, creation and profile APIs are working.
+- Customer detail, edit, delete and transaction APIs are next.
