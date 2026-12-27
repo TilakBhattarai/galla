@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
 import { handleAPIError } from "../utils/apiError";
 import { User, Search, ChevronRight, LogOut } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
@@ -25,6 +26,7 @@ export default function Customers() {
     const [showAddCustomer, setShowAddCustomer] = useState(false);
 
     const { logout, loginMessage, clearLoginMessage } = useAuth();
+    const navigate = useNavigate();
     const isRestoring = useIsRestoring();
 
     const { data: customers = [], isPending, error } =
@@ -147,7 +149,8 @@ export default function Customers() {
                         <li key={c.id} className="border-b border-gray-200">
                             <button
                                 type="button"
-                                className="flex min-h-[64px] w-full items-center justify-between gap-3 py-3 text-left hover:bg-black/[0.02]"
+                                onClick={() => navigate(`/customers/${c.id}`)}
+                                className="flex min-h-[64px] w-full cursor-pointer items-center justify-between gap-3 py-3 text-left hover:bg-black/[0.02]"
                             >
                                 <div className="min-w-0">
                                     <p className="truncate font-semibold text-gray-900">{formatName(c.name)}</p>

@@ -34,6 +34,7 @@ class Transaction(models.Model):
 
     created_at = models.DateTimeField(auto_now_add=True)
     due_date = models.DateField(null=True, blank=True)
+    deleted_at = models.DateTimeField(blank=True, null=True)
     description = models.CharField(max_length=200, blank=True)
 
     class Meta:
