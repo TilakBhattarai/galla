@@ -23,7 +23,7 @@ class CustomerTransactionListAPIView(APIView):
         transactions = list(
             Transaction.objects.filter(
                 customer=customer,
-                delete_at__isnull=True,
+                deleted_at__isnull=True,
             ).order_by("date", "created_at", "id")
         )
 

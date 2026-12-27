@@ -20,4 +20,5 @@ class TransactionSerializer(serializers.ModelSerializer):
             "due_date",
             "created_at",
             "running_balance",
+            "deleted_at",
         ]
