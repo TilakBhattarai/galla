@@ -29,6 +29,10 @@ export const getCustomerTransactions = (customerId) => {
     return api.get(`/customers/${customerId}/transactions/`);
 }
 
+export const addCredit = (customerId, data) => {
+    return api.post(`/customers/${customerId}/transactions/`, data);
+}
+
 export const getMe = () => {
     return api.get("/auth/me/");
 }

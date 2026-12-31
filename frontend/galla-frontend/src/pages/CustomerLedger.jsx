@@ -1,9 +1,11 @@
+import { useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { ArrowLeft, Calendar, MoreVertical, Pencil } from "lucide-react";
 import { customerTransactionsQuery } from "../queries/customers";
 import { handleAPIError } from "../utils/apiError";
 import { formatRelativeDate } from "../utils/formatDate";
+import AddCreditModal from "../components/AddCreditModal";
 
 const formatRs = (n) => `Rs. ${Number(n || 0).toLocaleString("en-IN")}`;
 
@@ -39,6 +41,7 @@ const formatName = (n) =>
 export default function CustomerLedger() {
     const { id } = useParams();
     const navigate = useNavigate();
+    const [showAddCredit, setShowAddCredit] = useState(false);
 
     const { data, isPending, error } = useQuery({
         ...customerTransactionsQuery(id),
@@ -133,9 +136,8 @@ export default function CustomerLedger() {
                                 </div>
 
                                 <span
-                                    className={`whitespace-nowrap font-mono text-2xl font-bold tabular-nums sm:text-3xl ${
-                                        balance < 0 ? "text-[#043B1C]" : "text-gray-900"
-                                    }`}
+                                    className={`whitespace-nowrap font-mono text-2xl font-bold tabular-nums sm:text-3xl ${balance < 0 ? "text-[#043B1C]" : "text-gray-900"
+                                        }`}
                                 >
                                     {formatRs(Math.abs(balance))}
                                 </span>
@@ -169,11 +171,10 @@ export default function CustomerLedger() {
                                         >
                                             <div className="min-w-0">
                                                 <p
-                                                    className={`truncate text-sm sm:text-base ${
-                                                        hasNote
-                                                            ? "font-medium text-gray-900"
-                                                            : "text-gray-600"
-                                                    }`}
+                                                    className={`truncate text-sm sm:text-base ${hasNote
+                                                        ? "font-medium text-gray-900"
+                                                        : "text-gray-600"
+                                                        }`}
                                                 >
                                                     {hasNote ? tx.description : "No note"}
                                                 </p>
@@ -185,17 +186,15 @@ export default function CustomerLedger() {
                                             <div className="flex shrink-0 items-center gap-2">
                                                 <div className="text-right">
                                                     <p
-                                                        className={`whitespace-nowrap text-sm font-semibold tabular-nums sm:text-base ${
-                                                            isCredit ? "text-gray-900" : "text-[#043B1C]"
-                                                        }`}
+                                                        className={`whitespace-nowrap text-sm font-semibold tabular-nums sm:text-base ${isCredit ? "text-gray-900" : "text-[#043B1C]"
+                                                            }`}
                                                     >
                                                         {isCredit ? "+" : "-"}
                                                         {formatRs(tx.amount)}
                                                     </p>
                                                     <p
-                                                        className={`mt-0.5 text-xs font-medium ${
-                                                            isCredit ? "text-gray-700" : "text-[#043B1C]"
-                                                        }`}
+                                                        className={`mt-0.5 text-xs font-medium ${isCredit ? "text-gray-700" : "text-[#043B1C]"
+                                                            }`}
                                                     >
                                                         {isCredit ? "Udhar" : "Payment"}
                                                     </p>
@@ -216,19 +215,22 @@ export default function CustomerLedger() {
                             )}
                         </ul>
 
-                        {/* Bottom action buttons (UI only for now) */}
+                        {/* Bottom action buttons */}
                         <div className="grid shrink-0 grid-cols-2 gap-3 border-t border-gray-200 bg-white px-4 py-4 pb-[calc(1rem+env(safe-area-inset-bottom))] sm:px-6 lg:px-8">
                             <button
                                 type="button"
-                                disabled
-                                className="h-12 cursor-not-allowed rounded-md bg-[#043B1C] text-sm font-bold text-white opacity-95"
+                                onClick={() => setShowAddCredit(true)}
+                                className="h-12 cursor-pointer rounded-md bg-[#043B1C] text-sm font-bold text-white hover:bg-[#064D27]"
                             >
-                                Add udhar
+                                Add Credit
                             </button>
                             <button
                                 type="button"
-                                disabled
-                                className="h-12 cursor-not-allowed rounded-md border border-[#043B1C] bg-white text-sm font-bold text-[#043B1C] opacity-95"
+                                disabled={balance <= 0}
+                                className={`h-12 rounded-md border border-[#043B1C] bg-white text-sm font-bold text-[#043B1C] ${balance <= 0
+                                    ? "cursor-not-allowed opacity-50"
+                                    : "cursor-pointer hover:bg-gray-50"
+                                    }`}
                             >
                                 Record payment
                             </button>
@@ -236,6 +238,14 @@ export default function CustomerLedger() {
                     </>
                 )}
             </div>
+
+            {showAddCredit && (
+                <AddCreditModal
+                    open={showAddCredit}
+                    customerId={id}
+                    onClose={() => setShowAddCredit(false)}
+                />
+            )}
         </div>
     );
 }

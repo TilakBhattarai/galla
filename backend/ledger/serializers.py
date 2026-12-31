@@ -1,3 +1,4 @@
+from decimal import Decimal
 from rest_framework import serializers
 from .models import Transaction
 
@@ -22,3 +23,16 @@ class TransactionSerializer(serializers.ModelSerializer):
             "running_balance",
             "deleted_at",
         ]
+        read_only_fields = [
+            "id",
+            "date",
+            "transaction_type",
+            "created_at",
+            "running_balance",
+            "deleted_at",
+        ]
+
+    def validate_amount(self, value):
+        if value <= Decimal("0"):
+            raise serializers.ValidationError("Amount must be greater than 0.")
+        return value
