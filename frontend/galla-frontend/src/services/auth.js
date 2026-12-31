@@ -33,6 +33,10 @@ export const addCredit = (customerId, data) => {
     return api.post(`/customers/${customerId}/transactions/`, data);
 }
 
+export const addPayment = (customerId, data) => {
+    return api.post(`/customers/${customerId}/payments/`, data);
+}
+
 export const getMe = () => {
     return api.get("/auth/me/");
 }

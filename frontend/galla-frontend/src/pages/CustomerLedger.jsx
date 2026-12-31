@@ -6,6 +6,7 @@ import { customerTransactionsQuery } from "../queries/customers";
 import { handleAPIError } from "../utils/apiError";
 import { formatRelativeDate } from "../utils/formatDate";
 import AddCreditModal from "../components/AddCreditModal";
+import AddPaymentModal from "../components/AddPaymentModal";
 
 const formatRs = (n) => `Rs. ${Number(n || 0).toLocaleString("en-IN")}`;
 
@@ -42,6 +43,7 @@ export default function CustomerLedger() {
     const { id } = useParams();
     const navigate = useNavigate();
     const [showAddCredit, setShowAddCredit] = useState(false);
+    const [showAddPayment, setShowAddPayment] = useState(false);
 
     const { data, isPending, error } = useQuery({
         ...customerTransactionsQuery(id),
@@ -227,12 +229,13 @@ export default function CustomerLedger() {
                             <button
                                 type="button"
                                 disabled={balance <= 0}
+                                onClick={() => setShowAddPayment(true)}
                                 className={`h-12 rounded-md border border-[#043B1C] bg-white text-sm font-bold text-[#043B1C] ${balance <= 0
                                     ? "cursor-not-allowed opacity-50"
                                     : "cursor-pointer hover:bg-gray-50"
                                     }`}
                             >
-                                Record payment
+                                Add Payment
                             </button>
                         </div>
                     </>
@@ -244,6 +247,15 @@ export default function CustomerLedger() {
                     open={showAddCredit}
                     customerId={id}
                     onClose={() => setShowAddCredit(false)}
+                />
+            )}
+
+            {showAddPayment && (
+                <AddPaymentModal
+                    open={showAddPayment}
+                    customerId={id}
+                    balance={balance}
+                    onClose={() => setShowAddPayment(false)}
                 />
             )}
         </div>
