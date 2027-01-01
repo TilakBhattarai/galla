@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, Pencil } from "lucide-react";
 import { meQuery } from "../queries/me";
 
 function Row({ label, value }) {
@@ -18,7 +18,7 @@ function capitalize(str) {
 }
 
 
-export default function Profile() {
+function Profile() {
     const { data: me, isPending } = useQuery(meQuery);
 
     if (isPending) return <p className="p-4">Loading...</p>;
@@ -27,11 +27,17 @@ export default function Profile() {
     return (
         <div className="min-h-dvh bg-[#F7FAF6]">
             <div className="mx-auto max-w-xl lg:max-w-2xl">
-                <header className="flex items-center gap-2 border-b border-gray-200 px-4 py-3">
-                    <Link to="/customers" aria-label="Back to customers" className="flex h-11 w-11 items-center justify-center rounded-full hover:bg-black/5">
-                        <ArrowLeft size={20} />
+                <header className="flex shrink-0 items-center justify-between gap-3 border-b border-gray-200 bg-white px-4 py-3 sm:px-6 sm:py-4 lg:px-8">
+                    <div className="flex min-w-0 items-center gap-3">
+                        <Link to="/customers" aria-label="Back to customers" className="flex h-11 w-11 items-center justify-center rounded-full hover:bg-black/5">
+                            <ArrowLeft size={20} />
+                        </Link>
+                        <h1 className="text-base font-semibold text-gray-900">Profile</h1>
+                    </div>
+
+                    <Link to="/editProfile" aria-label="Edit profile" className="flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-full text-gray-700 hover:bg-black/5">
+                        <Pencil size={18} strokeWidth={1.75} />
                     </Link>
-                    <h1 className="text-base font-semibold text-gray-900">Profile</h1>
                 </header>
 
                 <div className="px-4 py-8">
@@ -53,3 +59,4 @@ export default function Profile() {
         </div>
     );
 }
+export default Profile

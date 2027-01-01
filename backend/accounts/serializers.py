@@ -81,6 +81,56 @@ class LoginSerializer(serializers.Serializer):
 
 
 class MeSerializer(serializers.Serializer):
-    name = serializers.CharField(source="first_name", read_only=True)
-    phone = serializers.CharField(source="username", read_only=True)
-    shop_name = serializers.CharField(source="shop.name", read_only=True)
+    name = serializers.CharField(source="first_name", max_length=150)
+    phone = serializers.CharField(source="username", max_length=20)
+    shop_name = serializers.CharField(source="shop.name", max_length=150)
+
+    def validate_name(self, value):
+        value = value.strip()
+
+        if not value:
+            raise serializers.ValidationError("Name is required.")
+
+        return value
+
+    def validate_shop_name(self, value):
+        value = value.strip()
+
+        if not value:
+            raise serializers.ValidationError("Shop name is required.")
+
+        return value
+
+    def validate_phone(self, value):
+        if not value.isdigit():
+            raise serializers.ValidationError("Phone number must contain only digits.")
+
+        if len(value) != 10:
+            raise serializers.ValidationError("Phone number must be exactly 10 digits.")
+
+        users = User.objects.filter(username=value)
+
+        if self.instance:
+            users = users.exclude(pk=self.instance.pk)
+
+        if users.exists():
+            raise serializers.ValidationError(
+                "This phone number is already registered."
+            )
+
+        return value
+
+    def update(self, instance, validated_data):
+        # Update user details
+        instance.first_name = validated_data.get("first_name", instance.first_name)
+        instance.username = validated_data.get("username", instance.username)
+        instance.save()
+
+        # Update shop name
+        shop_data = validated_data.get("shop", {})
+
+        if "name" in shop_data:
+            instance.shop.name = shop_data["name"]
+            instance.shop.save()
+
+        return instance

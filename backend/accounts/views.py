@@ -1,4 +1,4 @@
-from rest_framework.generics import CreateAPIView, RetrieveAPIView
+from rest_framework.generics import CreateAPIView, RetrieveUpdateAPIView
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from .serializers import RegistrationSerializer, LoginSerializer
 from rest_framework.views import APIView
@@ -127,7 +127,7 @@ class LogoutView(APIView):
         return response
 
 
-class MeView(RetrieveAPIView):
+class MeView(RetrieveUpdateAPIView):
     serializer_class = MeSerializer
     permission_classes = [IsAuthenticated]
 

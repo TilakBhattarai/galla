@@ -25,6 +25,10 @@ export const createCustomer = (data) => {
     return api.post("/customers/", data);
 }
 
+export const updateCustomer = (customerId, data) => {
+    return api.patch(`/customers/${customerId}/`, data);
+}
+
 export const getCustomerTransactions = (customerId) => {
     return api.get(`/customers/${customerId}/transactions/`);
 }
@@ -39,4 +43,8 @@ export const addPayment = (customerId, data) => {
 
 export const getMe = () => {
     return api.get("/auth/me/");
+}
+
+export const updateMe = (data) => {
+    return api.patch("/auth/me/", data);
 }

@@ -1,23 +1,37 @@
 import { useEffect, useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query"; //
-import { createCustomer } from "../services/auth"; //
+import { createCustomer, updateCustomer } from "../services/auth";
 import { customersQuery } from "../queries/customers";
 import { handleAPIError } from "../utils/apiError";
 import Loading from "./Loading";
 
 const getFieldError = (err) => (Array.isArray(err) ? err[0] : err || ""); //
 
-function AddCustomerModal({ open, onClose }) {
-    const [name, setName] = useState("");
-    const [phone, setPhone] = useState("");
+function AddEditCustomerModal({ open, onClose, title, desc, customer }) {
+    const isEdit = Boolean(customer);
+    const [name, setName] = useState(customer?.name || "");
+    const [phone, setPhone] = useState(customer?.phone || "");
     const [errors, setErrors] = useState({});
 
     const queryClient = useQueryClient();
 
+    useEffect(() => {
+        if (!open) return;
+        setName(customer?.name || "");
+        setPhone(customer?.phone || "");
+        setErrors({});
+    }, [open, customer]);
+
     const mutation = useMutation({
-        mutationFn: (payload) => createCustomer(payload),
+        mutationFn: (payload) =>
+            isEdit ? updateCustomer(customer.id, payload) : createCustomer(payload),
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: customersQuery.queryKey });
+            if (isEdit) {
+                queryClient.invalidateQueries({
+                    queryKey: ["customer-transactions", String(customer.id)],
+                });
+            }
             setName("");
             setPhone("");
             setErrors({});
@@ -87,9 +101,14 @@ function AddCustomerModal({ open, onClose }) {
                 className="w-full max-w-sm rounded-xl bg-white p-6"
                 onClick={(e) => e.stopPropagation()}
             >
-                <h3 className="text-lg font-semibold text-gray-900">Add customer</h3>
+                <h3 className="text-lg font-semibold text-gray-900">
+                    {title || (isEdit ? "Edit Customer" : "Add Customer")}
+                </h3>
                 <p className="mt-1 text-sm text-gray-600">
-                    Enter customer details to add them to your list.
+                    {desc ||
+                        (isEdit
+                            ? "Update customer details."
+                            : "Enter customer details to add them to your list.")}
                 </p>
 
                 <form onSubmit={handleSubmit} noValidate className="mt-5 space-y-4">
@@ -163,8 +182,8 @@ function AddCustomerModal({ open, onClose }) {
                         </button>
                         <button
                             type="submit"
-                            disabled={isSaving}
-                            className="flex h-11 flex-1 cursor-pointer items-center justify-center rounded-md bg-[#043B1C] text-sm font-bold text-white hover:bg-[#06502A] active:bg-[#032D15] disabled:cursor-not-allowed disabled:opacity-60"
+                            disabled={isSaving || !name.trim()}
+                            className="flex h-11 flex-1 cursor-pointer items-center justify-center rounded-md bg-[#043B1C] text-sm font-bold text-white transition-colors hover:bg-[#06502A] active:bg-[#032D15] disabled:cursor-not-allowed disabled:bg-gray-200 disabled:text-gray-400 disabled:hover:bg-gray-200 disabled:active:bg-gray-200"
                         >
                             {isSaving ? <Loading size="sm" /> : "Save"}
                         </button>
@@ -175,4 +194,4 @@ function AddCustomerModal({ open, onClose }) {
     );
 }
 
-export default AddCustomerModal;
+export default AddEditCustomerModal;

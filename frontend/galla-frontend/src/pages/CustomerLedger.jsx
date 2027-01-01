@@ -7,6 +7,7 @@ import { handleAPIError } from "../utils/apiError";
 import { formatRelativeDate } from "../utils/formatDate";
 import AddCreditModal from "../components/AddCreditModal";
 import AddPaymentModal from "../components/AddPaymentModal";
+import AddEditCustomerModal from "../components/AddEditCustomerModal";
 
 const formatRs = (n) => `Rs. ${Number(n || 0).toLocaleString("en-IN")}`;
 
@@ -44,6 +45,7 @@ export default function CustomerLedger() {
     const navigate = useNavigate();
     const [showAddCredit, setShowAddCredit] = useState(false);
     const [showAddPayment, setShowAddPayment] = useState(false);
+    const [showEditCustomer, setShowEditCustomer] = useState(false);
 
     const { data, isPending, error } = useQuery({
         ...customerTransactionsQuery(id),
@@ -93,9 +95,10 @@ export default function CustomerLedger() {
 
                     <button
                         type="button"
+                        onClick={() => setShowEditCustomer(true)}
                         aria-label="Edit customer"
-                        disabled
-                        className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-gray-700 opacity-70"
+                        disabled={!customer}
+                        className="flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-full text-gray-700 hover:bg-black/5 disabled:cursor-not-allowed disabled:opacity-50"
                     >
                         <Pencil size={18} strokeWidth={1.75} />
                     </button>
@@ -256,6 +259,16 @@ export default function CustomerLedger() {
                     customerId={id}
                     balance={balance}
                     onClose={() => setShowAddPayment(false)}
+                />
+            )}
+
+            {showEditCustomer && customer && (
+                <AddEditCustomerModal
+                    open={showEditCustomer}
+                    customer={customer}
+                    title="Edit Customer"
+                    desc="Update customer details."
+                    onClose={() => setShowEditCustomer(false)}
                 />
             )}
         </div>

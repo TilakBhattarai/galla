@@ -175,8 +175,8 @@ export default function AddPaymentModal({ open, customerId, balance = 0, onClose
                         </button>
                         <button
                             type="submit"
-                            disabled={isSaving || balance <= 0}
-                            className="flex h-11 flex-1 cursor-pointer items-center justify-center rounded-md bg-[#043B1C] text-sm font-bold text-white hover:bg-[#06502A] active:bg-[#032D15] disabled:cursor-not-allowed disabled:opacity-60"
+                            disabled={isSaving || !amount.trim()}
+                            className="flex h-11 flex-1 cursor-pointer items-center justify-center rounded-md bg-[#043B1C] text-sm font-bold text-white transition-colors hover:bg-[#06502A] active:bg-[#032D15] disabled:cursor-not-allowed disabled:bg-gray-200 disabled:text-gray-400 disabled:hover:bg-gray-200 disabled:active:bg-gray-200"
                         >
                             {isSaving ? <Loading size="sm" /> : "Save"}
                         </button>

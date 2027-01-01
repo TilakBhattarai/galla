@@ -5,7 +5,7 @@ import { User, Search, ChevronRight, LogOut } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 import { formatRelativeDate } from "../utils/formatDate";
 import ConfirmModal from "../components/ConfirmModal";
-import AddCustomerModal from "../components/AddCustomerModal";
+import AddEditCustomerModal from "../components/AddEditCustomerModal";
 import { useQuery, useIsRestoring } from "@tanstack/react-query";
 import { customersQuery } from "../queries/customers";
 import StatusMessage from "../components/StatusMessage";
@@ -208,7 +208,7 @@ export default function Customers() {
             </div>
 
             {showAddCustomer && (
-                <AddCustomerModal
+                <AddEditCustomerModal
                     open={showAddCustomer}
                     onClose={() => setShowAddCustomer(false)}
                 />
