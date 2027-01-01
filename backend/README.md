@@ -80,15 +80,16 @@ python manage.py runserver
 | POST | `/api/auth/login/` | Log in |
 | POST | `/api/auth/refresh/` | Refresh access token |
 | POST | `/api/auth/logout/` | Log out |
-| GET | `/api/auth/me/` | Current user and shop name |
+| GET, PATCH | `/api/auth/me/` | View and update profile |
 | GET, POST | `/api/customers/` | List and add customers |
+| PATCH | `/api/customers/<id>/` | Edit a customer |
 
 Ledger endpoints (transaction history, add credit, add payment) are defined in `ledger/urls.py`.
 
 ## Current Progress
 
 - Authentication with rate limiting is working.
-- Customer list, creation and profile APIs are working.
+- Customer list, creation, editing and profile APIs are working.
 - Customer ledger, add credit and add payment are working.
 - A payment cannot exceed the customer's balance.
-- Customer edit and delete APIs are next.
+- Customer delete API is next.

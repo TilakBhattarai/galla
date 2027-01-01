@@ -23,17 +23,17 @@ Galla is a digital Udhaar Khata application that helps local shopkeepers manage 
 - Session restore on page reload
 - Rate limiting on login and registration
 - Customer list with search and balance
-- Add customer
+- Add and edit customer
 - Customer ledger with transaction history
 - Add credit (with optional due date) and add payment
-- View-only profile page
+- Profile view and editing
 
 ### Planned for V1
 
-- Customer edit and delete
+- Customer delete
 - Overdue list
 - Deployment (Vercel and Render) and PWA support
 
 ## Development Status
 
-In development. Authentication, customers, the ledger, credit and payment entries are working. Customer editing, the overdue list and deployment are next.
+In development. Authentication, customers, the ledger, credit and payment entries, and profile and customer editing are working. The overdue list and deployment are next.

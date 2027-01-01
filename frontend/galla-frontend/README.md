@@ -21,6 +21,6 @@ The backend must also be running. See `backend/README.md`.
 
 - Register and login
 - Customer list with search and balance
-- Add customer
+- Add and edit customer
 - Customer ledger with add credit and add payment
-- Profile (view only)
+- Profile (view and edit)
